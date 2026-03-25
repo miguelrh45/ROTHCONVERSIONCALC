@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roth Conversion Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage:       #5C7A6B;
+    --sage-light: #E8F0EC;
+    --sage-mid:   #A8C4B4;
+    --warm-bg:    #FAF8F4;
+    --warm-card:  #FFFFFF;
+    --warm-tan:   #F2EDE4;
+    --warm-tan2:  #E8E0D4;
+    --text-dark:  #2C2820;
+    --text-mid:   #5A524A;
+    --text-soft:  #8C8279;
+    --gold:       #B8860B;
+    --gold-light: #FFF8E7;
+    --gold-mid:   #E8C96A;
+    --danger:     #9B3A2E;
+    --danger-bg:  #FDF1EF;
+    --success:    #2E6B4F;
+    --success-bg: #EDF5F0;
+    --info:       #2C5282;
+    --info-bg:    #EBF4FF;
+    --radius-sm:  6px;
+    --radius-md:  10px;
+    --radius-lg:  16px;
+    --shadow-sm:  0 1px 3px rgba(44,40,32,0.08);
+    --shadow-md:  0 4px 16px rgba(44,40,32,0.10);
+    --shadow-lg:  0 8px 32px rgba(44,40,32,0.12);
+    --border:     1px solid #DDD8CE;
+    --border-sage: 1px solid var(--sage-mid);
+  }
+
+  html { font-size: 17px; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--warm-bg);
+    color: var(--text-dark);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  header {
+    background: var(--sage);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+  }
+  .header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid rgba(255,255,255,0.35);
+  }
+  .logo-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; }
+  .logo-text { color: #fff; }
+  .logo-text h1 {
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .logo-text p {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .header-note {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.65);
+    font-style: italic;
+    text-align: right;
+    max-width: 220px;
+    line-height: 1.5;
+  }
+
+  /* ─── Hero band ─── */
+  .hero-band {
+    background: var(--warm-tan);
+    border-bottom: var(--border);
+    padding: 28px 32px;
+  }
+  .hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .hero-copy h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .hero-copy p {
+    color: var(--text-mid);
+    font-size: 0.95rem;
+    max-width: 520px;
+  }
+  .disclaimer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold-light);
+    border: 1px solid var(--gold-mid);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ─── Main layout ─── */
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 32px 60px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* ─── Sidebar (inputs) ─── */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 82px;
+  }
+
+  .card {
+    background: var(--warm-card);
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: var(--warm-tan);
+    border-bottom: var(--border);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header-icon {
+    width: 30px; height: 30px;
+    background: var(--sage-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-header-icon svg { width: 15px; height: 15px; stroke: var(--sage); fill: none; stroke-width: 2; }
+  .card-header h3 {
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .card-body { padding: 20px 22px; }
+
+  /* ─── Fields ─── */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .field input[type="number"],
+  .field select {
+    width: 100%;
+    padding: 11px 14px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--warm-bg);
+    color: var(--text-dark);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .field input[type="number"]:focus,
+  .field select:focus {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(92,122,107,0.15);
+  }
+
+  .input-prefix {
+    position: relative;
+  }
+  .input-prefix span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-soft);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+  .input-prefix input { padding-left: 26px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ─── Range sliders ─── */
+  .range-wrap { margin-top: 4px; }
+  .range-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .range-header label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .range-val {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--sage);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    background: var(--warm-tan2);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 2.5px solid #fff;
+    box-shadow: 0 1px 4px rgba(44,40,32,0.18);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 2.5px solid #fff;
+    box-shadow: 0 1px 4px rgba(44,40,32,0.18);
+    cursor: pointer;
+  }
+
+  /* ─── Results pane ─── */
+  .results { display: flex; flex-direction: column; gap: 24px; }
+
+  /* ─── Verdict banner ─── */
+  .verdict {
+    border-radius: var(--radius-lg);
+    padding: 22px 26px;
+    border-left: 5px solid;
+    box-shadow: var(--shadow-sm);
+  }
+  .verdict.positive { background: var(--success-bg); border-color: var(--success); }
+  .verdict.negative { background: var(--danger-bg); border-color: var(--danger); }
+  .verdict.neutral  { background: var(--info-bg);    border-color: var(--info); }
+
+  .verdict-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .verdict.positive .verdict-label { color: var(--success); }
+  .verdict.negative .verdict-label { color: var(--danger); }
+  .verdict.neutral  .verdict-label { color: var(--info); }
+
+  .verdict-title {
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .verdict.positive .verdict-title { color: #1E4D38; }
+  .verdict.negative .verdict-title { color: #6B2018; }
+  .verdict.neutral  .verdict-title { color: #1A3A5C; }
+
+  .verdict-body { font-size: 0.93rem; color: var(--text-mid); line-height: 1.7; }
+
+  /* ─── Metric grid ─── */
+  .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .metric {
+    background: var(--warm-card);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .metric-label {
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .metric-value {
+    font-family: 'Lora', serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    line-height: 1.1;
+  }
+  .metric-sub {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+  .metric.accent { border-color: var(--sage-mid); background: var(--sage-light); }
+  .metric.accent .metric-value { color: var(--sage); }
+
+  /* ─── Section headers ─── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-head h3 {
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--warm-tan2);
+  }
+
+  /* ─── CBA table ─── */
+  .cba-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .cba-row { margin-bottom: 14px; }
+  .cba-row:last-child { margin-bottom: 0; }
+  .cba-label {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+  .cba-value {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+  .cba-bar {
+    height: 6px;
+    background: var(--warm-tan2);
+    border-radius: 3px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+  .cba-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+
+  /* ─── Pill badges ─── */
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .pill-green  { background: #D6EDE0; color: var(--success); }
+  .pill-red    { background: #F5D8D5; color: var(--danger); }
+  .pill-amber  { background: #FBF0CC; color: var(--gold); }
+  .pill-blue   { background: #D6E8F8; color: var(--info); }
+  .pill-sage   { background: var(--sage-light); color: var(--sage); }
+
+  /* ─── Charts ─── */
+  .chart-card {
+    background: var(--warm-card);
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chart-title {
+    font-family: 'Lora', serif;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .chart-subtitle {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    margin-bottom: 16px;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.83rem;
+    color: var(--text-mid);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .chart-wrap { position: relative; width: 100%; height: 240px; }
+
+  /* ─── Bracket viz ─── */
+  .bracket-row { margin-bottom: 14px; }
+  .bracket-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .bracket-rate {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .bracket-range {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  .bracket-bar {
+    height: 10px;
+    background: var(--warm-tan2);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bracket-fill { height: 100%; border-radius: 5px; transition: width 0.4s ease; }
+
+  /* ─── Footer ─── */
+  footer {
+    background: var(--warm-tan);
+    border-top: var(--border);
+    padding: 28px 32px;
+    text-align: center;
+  }
+  footer p {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  footer p + p { margin-top: 6px; }
+  footer strong { color: var(--text-mid); }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; padding: 24px 20px 48px; }
+    .sidebar { position: static; }
+    .metric-grid { grid-template-columns: 1fr 1fr; }
+    .cba-grid { grid-template-columns: 1fr; }
+    .header-note { display: none; }
+    .hero-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 520px) {
+    .metric-grid { grid-template-columns: 1fr; }
+    html { font-size: 16px; }
+  }
+
+  /* ─── Animations ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card, .verdict, .metric, .chart-card {
+    animation: fadeUp 0.4s ease both;
+  }
+
+  /* ─── Divider ─── */
+  hr { border: none; border-top: var(--border); margin: 18px 0; }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--warm-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--sage-mid); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="logo-text">
+        <h1>Roth Conversion Calculator</h1>
+        <p>Retirement Tax Planning</p>
+      </div>
+    </div>
+    <p class="header-note">For informational purposes only. Consult a qualified financial advisor before making decisions.</p>
+  </div>
+</header>
+
+<!-- ─── Hero ─── -->
+<div class="hero-band">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <h2>Should you convert to a Roth IRA?</h2>
+      <p>Enter your details below to model the after-tax impact of converting traditional IRA or 401(k) funds — including breakeven analysis, bracket visualization, and retirement projections.</p>
+    </div>
+    <span class="disclaimer-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Estimates only — not tax advice
+    </span>
+  </div>
+</div>
+
+<!-- ─── Main ─── -->
+<main>
+
+  <!-- ─── Sidebar ─── -->
+  <aside class="sidebar">
+
+    <!-- Personal Info -->
+    <div class="card" style="animation-delay:0.05s;">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3>Personal Information</h3>
+      </div>
+      <div class="card-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Current Age</label>
+            <input type="number" id="age" value="65" min="18" max="90" oninput="calc()">
+          </div>
+          <div class="field">
+            <label>Retirement Age</label>
+            <input type="number" id="retAge" value="65" min="40" max="90" oninput="calc()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Life Expectancy</label>
+          <input type="number" id="lifeExp" value="88" min="60" max="105" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Filing Status</label>
+          <select id="filing" onchange="calc()">
+            <option value="single">Single</option>
+            <option value="mfj" selected>Married Filing Jointly</option>
+            <option value="mfs">Married Filing Separately</option>
+            <option value="hoh">Head of Household</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Income & Balances -->
+    <div class="card" style="animation-delay:0.1s;">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <h3>Income &amp; Account Balances</h3>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label>Annual Income (excl. conversion)</label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="income" value="85000" min="0" oninput="calc()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Traditional IRA / 401(k) Balance</label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="tradBalance" value="400000" min="0" oninput="calc()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Conversion Amount This Year — <strong id="convAmt-display" style="color:var(--sage);">$50,000</strong></label>
+          <input type="range" id="convSlider" min="0" max="400000" step="1000" value="50000" oninput="syncConv(this.value)">
+          <div style="display:flex;justify-content:space-between;margin-top:4px;">
+            <span style="font-size:0.78rem;color:var(--text-soft);">$0</span>
+            <span style="font-size:0.78rem;color:var(--text-soft);" id="sliderMax">$400,000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Return & Tax Assumptions -->
+    <div class="card" style="animation-delay:0.15s;">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Returns &amp; Tax Assumptions</h3>
+      </div>
+      <div class="card-body">
+        <div class="range-wrap field">
+          <div class="range-header">
+            <label>Expected Annual Return</label>
+            <span class="range-val" id="returnRate-val">7.0%</span>
+          </div>
+          <input type="range" id="returnRate" min="1" max="12" step="0.5" value="7" oninput="calc(); document.getElementById('returnRate-val').textContent=parseFloat(this.value).toFixed(1)+'%'">
+        </div>
+
+        <div class="range-wrap field">
+          <div class="range-header">
+            <label>Est. Tax Rate in Retirement</label>
+            <span class="range-val" id="retireTax-val">20%</span>
+          </div>
+          <input type="range" id="retireTax" min="0" max="37" step="1" value="20" oninput="calc(); document.getElementById('retireTax-val').textContent=this.value+'%'">
+        </div>
+
+        <div class="range-wrap field">
+          <div class="range-header">
+            <label>State Income Tax Rate</label>
+            <span class="range-val" id="stateTax-val">0.0%</span>
+          </div>
+          <input type="range" id="stateTax" min="0" max="15" step="0.25" value="0" oninput="calc(); document.getElementById('stateTax-val').textContent=parseFloat(this.value).toFixed(1)+'%'">
+        </div>
+
+        <hr>
+
+        <div class="field">
+          <label>Pay Conversion Tax From</label>
+          <select id="taxSource" onchange="calc()">
+            <option value="outside" selected>Outside funds (recommended)</option>
+            <option value="conversion">Conversion proceeds</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Factor in RMD Exposure?</label>
+          <select id="rmd" onchange="calc()">
+            <option value="yes" selected>Yes — model RMD drag</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ─── Results ─── -->
+  <div class="results">
+
+    <!-- Verdict -->
+    <div id="verdict-container"></div>
+
+    <!-- Key Metrics -->
+    <div>
+      <div class="section-head">
+        <h3>Key Numbers</h3>
+        <div class="section-line"></div>
+      </div>
+      <div class="metric-grid" id="metric-grid"></div>
+    </div>
+
+    <!-- Cost-Benefit Detail -->
+    <div class="card" style="animation-delay:0.2s;">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Cost-Benefit Breakdown</h3>
+      </div>
+      <div class="card-body" id="cba-body"></div>
+    </div>
+
+    <!-- Projection Chart -->
+    <div class="chart-card" style="animation-delay:0.25s;">
+      <div class="chart-title">Roth vs. Traditional Value to Retirement</div>
+      <div class="chart-subtitle">Converted amount grown at your assumed rate. Traditional shown net of estimated retirement taxes.</div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#5C7A6B;"></span>Roth (tax-free)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#B8860B; opacity:0.8;"></span>Traditional (net of est. tax)</span>
+      </div>
+      <div class="chart-wrap"><canvas id="projChart"></canvas></div>
+    </div>
+
+    <!-- Savings Chart -->
+    <div class="chart-card" style="animation-delay:0.28s;">
+      <div class="chart-title">Estimated Cumulative Tax Savings in Retirement</div>
+      <div class="chart-subtitle">Modeled tax savings from Roth distributions vs. taxable traditional withdrawals over your retirement years.</div>
+      <div class="chart-wrap"><canvas id="savingsChart"></canvas></div>
+    </div>
+
+    <!-- Bracket Visualization -->
+    <div class="card" style="animation-delay:0.3s;">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <h3>2024 Federal Tax Bracket Map — <span id="bracket-filing-label" style="font-weight:400;font-style:italic;font-family:'Lora',serif;">Married Filing Jointly</span></h3>
+      </div>
+      <div class="card-body">
+        <p style="font-size:0.84rem;color:var(--text-soft);margin-bottom:16px;">Bar fill shows how far your total income (including conversion) reaches into each bracket.</p>
+        <div id="bracket-viz"></div>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+</main>
+
+<!-- ─── Footer ─── -->
+<footer>
+  <p><strong>Important Disclaimer:</strong> This calculator is provided for informational and educational purposes only. It does not constitute tax, legal, or financial advice.</p>
+  <p>Tax laws change frequently. Results are estimates based on 2024 federal brackets and the assumptions you enter. Please consult a qualified tax advisor or financial planner before making any Roth conversion decisions.</p>
+</footer>
+
+<script>
+const BRACKETS = {
+  single: [{min:0,max:11600,rate:0.10},{min:11600,max:47150,rate:0.12},{min:47150,max:100525,rate:0.22},{min:100525,max:191950,rate:0.24},{min:191950,max:243725,rate:0.32},{min:243725,max:609350,rate:0.35},{min:609350,max:Infinity,rate:0.37}],
+  mfj:    [{min:0,max:23200,rate:0.10},{min:23200,max:94300,rate:0.12},{min:94300,max:201050,rate:0.22},{min:201050,max:383900,rate:0.24},{min:383900,max:487450,rate:0.32},{min:487450,max:731200,rate:0.35},{min:731200,max:Infinity,rate:0.37}],
+  mfs:    [{min:0,max:11600,rate:0.10},{min:11600,max:47150,rate:0.12},{min:47150,max:100525,rate:0.22},{min:100525,max:191950,rate:0.24},{min:191950,max:243725,rate:0.32},{min:243725,max:365600,rate:0.35},{min:365600,max:Infinity,rate:0.37}],
+  hoh:    [{min:0,max:16550,rate:0.10},{min:16550,max:63100,rate:0.12},{min:63100,max:100500,rate:0.22},{min:100500,max:191950,rate:0.24},{min:191950,max:243700,rate:0.32},{min:243700,max:609350,rate:0.35},{min:609350,max:Infinity,rate:0.37}]
+};
+const FILING_LABELS = {single:'Single',mfj:'Married Filing Jointly',mfs:'Married Filing Separately',hoh:'Head of Household'};
+
+function taxOn(income, filing) {
+  let tax = 0;
+  for (const b of BRACKETS[filing]) {
+    if (income <= b.min) break;
+    tax += (Math.min(income, b.max) - b.min) * b.rate;
+  }
+  return tax;
+}
+function marginalRate(income, filing) {
+  for (const b of [...BRACKETS[filing]].reverse()) {
+    if (income > b.min) return b.rate;
+  }
+  return BRACKETS[filing][0].rate;
+}
+function fv(pv, r, y) { return pv * Math.pow(1 + r, y); }
+function fmt(n) { return '$' + Math.abs(Math.round(n)).toLocaleString(); }
+function pct(n) { return (n * 100).toFixed(1) + '%'; }
+
+let projChart = null, savingsChart = null;
+
+function syncConv(v) {
+  document.getElementById('convAmt-display').textContent = '$' + parseInt(v).toLocaleString();
+  calc();
+}
+
+function calc() {
+  const age         = parseInt(document.getElementById('age').value) || 65;
+  const retAge      = parseInt(document.getElementById('retAge').value) || 65;
+  const lifeExp     = parseInt(document.getElementById('lifeExp').value) || 88;
+  const filing      = document.getElementById('filing').value;
+  const income      = parseFloat(document.getElementById('income').value) || 0;
+  const tradBal     = parseFloat(document.getElementById('tradBalance').value) || 0;
+  const convAmt     = parseFloat(document.getElementById('convSlider').value) || 0;
+  const retRate     = parseFloat(document.getElementById('returnRate').value) / 100;
+  const retireTax   = parseFloat(document.getElementById('retireTax').value) / 100;
+  const stateTax    = parseFloat(document.getElementById('stateTax').value) / 100;
+  const taxSource   = document.getElementById('taxSource').value;
+  const rmdConcern  = document.getElementById('rmd').value;
+
+  document.getElementById('convAmt-display').textContent = '$' + convAmt.toLocaleString();
+  document.getElementById('convSlider').max = Math.max(tradBal, convAmt, 1000);
+  document.getElementById('sliderMax').textContent = '$' + Math.max(tradBal, convAmt, 1000).toLocaleString();
+
+  const yearsToRetire = Math.max(retAge - age, 0);
+  const yearsInRetire = Math.max(lifeExp - retAge, 1);
+
+  const fedTaxBefore = taxOn(income, filing);
+  const fedTaxAfter  = taxOn(income + convAmt, filing);
+  const fedConvTax   = fedTaxAfter - fedTaxBefore;
+  const stateConvTax = convAmt * stateTax;
+  const totalConvTax = fedConvTax + stateConvTax;
+  const effRate      = convAmt > 0 ? totalConvTax / convAmt : 0;
+  const margNow      = marginalRate(income + convAmt, filing);
+
+  let rothAmt = taxSource === 'conversion' ? convAmt - totalConvTax : convAmt;
+  rothAmt = Math.max(rothAmt, 0);
+
+  const rothFV      = fv(rothAmt, retRate, yearsToRetire);
+  const tradFV      = fv(convAmt, retRate, yearsToRetire);
+  const tradFVAT    = tradFV * (1 - retireTax - stateTax);
+
+  let rmdDrag = 0;
+  if (rmdConcern === 'yes') {
+    rmdDrag = tradFVAT * 0.04 * retireTax * yearsInRetire * 0.5;
+  }
+
+  const netBenefit = rothFV - tradFVAT + rmdDrag;
+
+  let breakeven = null;
+  for (let y = 1; y <= 60; y++) {
+    if (fv(rothAmt, retRate, y) > fv(convAmt, retRate, y) * (1 - retireTax - stateTax)) {
+      breakeven = y; break;
+    }
+  }
+
+  renderVerdict(netBenefit, effRate, retireTax, margNow, breakeven, age);
+  renderMetrics(totalConvTax, effRate, rothFV, tradFVAT, netBenefit, breakeven, age);
+  renderCBA(fedConvTax, stateConvTax, totalConvTax, effRate, margNow, retireTax, stateTax, rothFV, tradFVAT, rmdDrag, breakeven, taxSource);
+  renderProjection(rothAmt, convAmt, retRate, yearsToRetire, retireTax, stateTax);
+  renderSavings(convAmt, retRate, yearsToRetire, retireTax, yearsInRetire, age, retAge);
+  renderBrackets(income, convAmt, filing);
+
+  document.getElementById('bracket-filing-label').textContent = FILING_LABELS[filing];
+}
+
+function renderVerdict(net, effRate, retireRate, margNow, breakeven, age) {
+  let cls, label, title, body;
+  if (effRate < retireRate - 0.015) {
+    cls = 'positive'; label = 'Favorable Outlook';
+    title = 'Converting now likely benefits you';
+    body = `You're converting at an effective rate of ${pct(effRate)}, compared to your estimated retirement rate of ${pct(retireRate)}. That ${pct(retireRate - effRate)} spread means you're locking in a lower tax rate today. ${breakeven ? `At your assumed growth rate, you reach breakeven in approximately ${breakeven} year${breakeven>1?'s':''} (around age ${age + breakeven}).` : ''}`;
+  } else if (effRate > retireRate + 0.015) {
+    cls = 'negative'; label = 'Caution Advised';
+    title = 'Conversion adds net tax cost';
+    body = `Your current effective conversion rate of ${pct(effRate)} exceeds your estimated retirement rate of ${pct(retireRate)}. Unless your goals are estate planning, RMD avoidance, or future tax protection, waiting to distribute may be more efficient.`;
+  } else {
+    cls = 'neutral'; label = 'Near-Even Comparison';
+    title = 'Rates are close — other factors matter most';
+    body = `Current and estimated retirement rates are within about 1–2 percentage points of each other. The decision comes down to non-tax considerations: RMD exposure, estate goals, Medicaid/IRMAA planning, or the value of tax-free growth to your heirs.`;
+  }
+  document.getElementById('verdict-container').innerHTML = `
+    <div class="verdict ${cls}">
+      <div class="verdict-label">${label}</div>
+      <div class="verdict-title">${title}</div>
+      <div class="verdict-body">${body}</div>
+    </div>`;
+}
+
+function renderMetrics(totalTax, effRate, rothFV, tradFVAT, net, breakeven, age) {
+  const sign = net >= 0 ? '+' : '−';
+  const accentClass = net >= 0 ? 'accent' : '';
+  const pillClass   = net >= 0 ? 'pill-green' : 'pill-red';
+  const pillLabel   = net >= 0 ? 'Roth wins' : 'Traditional wins';
+  document.getElementById('metric-grid').innerHTML = `
+    <div class="metric">
+      <div class="metric-label">Conversion Tax Cost</div>
+      <div class="metric-value">${fmt(totalTax)}</div>
+      <div class="metric-sub">${pct(effRate)} effective rate on converted amount</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Roth Value at Retirement</div>
+      <div class="metric-value">${fmt(rothFV)}</div>
+      <div class="metric-sub">Fully tax-free at withdrawal</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Traditional Value (net)</div>
+      <div class="metric-value">${fmt(tradFVAT)}</div>
+      <div class="metric-sub">After estimated retirement taxes</div>
+    </div>
+    <div class="metric ${accentClass}">
+      <div class="metric-label">Net Benefit vs. Traditional</div>
+      <div class="metric-value">${sign}${fmt(Math.abs(net))}</div>
+      <div class="metric-sub"><span class="pill ${pillClass}">${pillLabel}</span>${breakeven ? `&nbsp; Breakeven ~${breakeven} yrs` : ''}</div>
+    </div>`;
+}
+
+function renderCBA(fedTax, stateTaxAmt, totalTax, effRate, margNow, retireTax, stateTax, rothFV, tradFVAT, rmdDrag, breakeven, taxSource) {
+  const differential = retireTax - effRate;
+  const diffClass = differential > 0 ? 'pill-green' : 'pill-red';
+  const diffLabel = differential > 0 ? 'converting now cheaper' : 'waiting may be cheaper';
+  document.getElementById('cba-body').innerHTML = `
+    <div class="cba-grid">
+      <div>
+        <div class="cba-row">
+          <div class="cba-label">Federal conversion tax</div>
+          <div class="cba-value">${fmt(fedTax)}</div>
+          <div class="cba-bar"><div class="cba-fill" style="width:${Math.min(effRate/0.37*100,100).toFixed(1)}%;background:#5C7A6B;"></div></div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">State conversion tax</div>
+          <div class="cba-value">${fmt(stateTaxAmt)}</div>
+          <div class="cba-bar"><div class="cba-fill" style="width:${Math.min(parseFloat(document.getElementById('stateTax').value)/15*100,100).toFixed(1)}%;background:#A8C4B4;"></div></div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">Total immediate tax</div>
+          <div class="cba-value" style="font-size:1.15rem;color:var(--text-dark);">${fmt(totalTax)}</div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">Tax paid from</div>
+          <div class="cba-value" style="font-size:0.9rem;">${taxSource === 'outside' ? 'Outside funds (full amount compounds in Roth)' : 'Conversion proceeds (reduces Roth starting balance)'}</div>
+        </div>
+      </div>
+      <div>
+        <div class="cba-row">
+          <div class="cba-label">Marginal rate on conversion</div>
+          <div class="cba-value">${pct(margNow)}</div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">Est. retirement rate</div>
+          <div class="cba-value">${pct(retireTax)}</div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">Rate differential</div>
+          <div class="cba-value">${pct(Math.abs(differential))} <span class="pill ${diffClass}">${diffLabel}</span></div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">RMD benefit estimate</div>
+          <div class="cba-value">${rmdDrag > 0 ? '+' + fmt(rmdDrag) : '—'}</div>
+        </div>
+        <div class="cba-row">
+          <div class="cba-label">Breakeven horizon</div>
+          <div class="cba-value">${breakeven ? breakeven + ' years' : '> 60 years'}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProjection(rothAmt, tradAmt, r, years, retireTax, stateTax) {
+  const years_ = Math.max(years, 1);
+  const labels = [], rothData = [], tradData = [];
+  for (let y = 0; y <= years_; y++) {
+    labels.push(y === 0 ? 'Now' : (y % 5 === 0 || y === years_ ? 'Yr ' + y : ''));
+    rothData.push(Math.round(fv(rothAmt, r, y)));
+    tradData.push(Math.round(fv(tradAmt, r, y) * (1 - retireTax - stateTax)));
+  }
+  if (projChart) projChart.destroy();
+  projChart = new Chart(document.getElementById('projChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Roth', data: rothData, borderColor: '#5C7A6B', backgroundColor: 'rgba(92,122,107,0.08)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'Traditional (net)', data: tradData, borderColor: '#B8860B', backgroundColor: 'rgba(184,134,11,0.06)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2, borderDash: [5,4] }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 12, family: "'Source Sans 3', sans-serif" }, color: '#8C8279', maxTicksLimit: 10 }, grid: { display: false } },
+        y: { ticks: { callback: v => '$' + (v >= 1e6 ? (v/1e6).toFixed(1)+'M' : (v/1000).toFixed(0)+'k'), font: { size: 12 }, color: '#8C8279' }, grid: { color: 'rgba(92,122,107,0.08)' } }
+      }
+    }
+  });
+}
+
+function renderSavings(tradAmt, r, yearsToRet, retireTax, yearsInRet, age, retAge) {
+  const labels = [], data = [];
+  let cum = 0;
+  const retFV = fv(tradAmt, r, Math.max(yearsToRet, 0));
+  const annualSave = yearsInRet > 0 ? retFV * retireTax / yearsInRet : 0;
+  for (let y = 0; y <= yearsInRet; y++) {
+    labels.push('Age ' + (retAge + y));
+    cum += annualSave;
+    data.push(Math.round(cum));
+  }
+  if (savingsChart) savingsChart.destroy();
+  savingsChart = new Chart(document.getElementById('savingsChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: 'rgba(92,122,107,0.5)', borderColor: '#5C7A6B', borderWidth: 1, borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { maxTicksLimit: 8, font: { size: 11 }, color: '#8C8279' }, grid: { display: false } },
+        y: { ticks: { callback: v => '$' + (v >= 1e6 ? (v/1e6).toFixed(1)+'M' : (v/1000).toFixed(0)+'k'), font: { size: 11 }, color: '#8C8279' }, grid: { color: 'rgba(92,122,107,0.08)' } }
+      }
+    }
+  });
+}
+
+function renderBrackets(income, convAmt, filing) {
+  const brackets = BRACKETS[filing];
+  const total = income + convAmt;
+  let html = '';
+  for (const b of brackets) {
+    if (b.max === Infinity) continue;
+    const pctFill = Math.min(total / b.max * 100, 100);
+    let badge = '';
+    if (total > b.min && total <= b.max) badge = `<span class="pill pill-amber" style="font-size:0.72rem;">you are here</span>`;
+    if (income < b.max && total > b.max && income <= b.max) badge = `<span class="pill pill-blue" style="font-size:0.72rem;">conversion crosses in</span>`;
+    html += `
+      <div class="bracket-row">
+        <div class="bracket-meta">
+          <span class="bracket-rate">${(b.rate*100).toFixed(0)}%</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${badge}
+            <span class="bracket-range">$${b.min.toLocaleString()} – $${b.max.toLocaleString()}</span>
+          </div>
+        </div>
+        <div class="bracket-bar">
+          <div class="bracket-fill" style="width:${pctFill.toFixed(1)}%;background:${total > b.min ? '#5C7A6B' : '#DDD8CE'};opacity:${total>b.min?1:0.5};"></div>
+        </div>
+      </div>`;
+  }
+  document.getElementById('bracket-viz').innerHTML = html;
+}
+
+calc();
+</script>
+</body>
+</html>
